@@ -1,7 +1,7 @@
 {
   // Cloudflare Workers static-assets deploy of the built app (npm run build -> dist/).
   // "name" must match the project name in Cloudflare (Workers & Pages).
-  "name": "kursbul-web",
+  "name": "kursbul-vue-ui",
   "compatibility_date": "2026-11-15",
   "assets": {
     "directory": "./dist",
