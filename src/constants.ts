@@ -11,4 +11,4 @@ export const PASSWORD_MAX = 128
 export const RESEND_COOLDOWN_SECONDS = 60
 
 /** Apple Sign in only works on a registered domain, never on localhost. */
-export const APPLE_ALLOWED_HOST = 'test.courseman.app'
+export const APPLE_ALLOWED_HOST = 'kursbul.app'

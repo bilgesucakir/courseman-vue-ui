@@ -1,8 +1,8 @@
-# Courseman: web client (Vue)
+# Kursbul: web client (Vue)
 
 ## What this project is
 
-Courseman is a Turkish marketplace connecting families and students with course providers (sports, art, music, crafts & hobbies, education). This repo is the **web client**, mainly for providers; users can use it too. It talks to the Spring Boot API in [course-man-api](https://github.com/bilgesucakir/course-man-api) (read-only reference from here; locally `C:\Users\bilge\IdeaProjects\course-man-api`).
+Kursbul is a Turkish platform where families and students find and apply to courses (sports, art, music, crafts & hobbies, education), and course providers publish their courses and manage applications. This repo is the **web client**, mainly for providers; users can use it too. It talks to the Spring Boot API in [kursbul-api](https://github.com/bilgesucakir/kursbul-api) (read-only reference from here; locally `C:\Users\bilge\IdeaProjects\kursbul-api`).
 
 **Current status: see [docs/STATUS.md](docs/STATUS.md).** Keep it updated in the same change as the work.
 
@@ -48,7 +48,7 @@ Adapted from the API repo's CLAUDE.md and the owner's [everything-mds](https://g
 - Versions are **pinned exactly** (no `^` / `~`; `.npmrc` has `save-exact=true`). Commit `package-lock.json`. Use `npm ci` in CI.
 
 ### Privacy
-- Much of the data in Courseman is about minors. No personal data in logs, analytics, error reports, test fixtures or screenshots.
+- Much of the data in Kursbul is about minors. No personal data in logs, analytics, error reports, test fixtures or screenshots.
 - Don't collect more than the API needs. Don't store personal data in the browser beyond the session.
 
 ### Docs move with code
