@@ -2,7 +2,7 @@
 
 ## What this project is
 
-Kursbul is a Turkish marketplace connecting families and students with course providers (sports, art, music, crafts & hobbies, education). This repo is the **web client**, mainly for providers; users can use it too. It talks to the Spring Boot API in [kursbul-api](https://github.com/bilgesucakir/kursbul-api) (read-only reference from here; locally `C:\Users\bilge\IdeaProjects\kursbul-api`).
+Kursbul is a Turkish platform where families and students find and apply to courses (sports, art, music, crafts & hobbies, education), and course providers publish their courses and manage applications. This repo is the **web client**, mainly for providers; users can use it too. It talks to the Spring Boot API in [kursbul-api](https://github.com/bilgesucakir/kursbul-api) (read-only reference from here; locally `C:\Users\bilge\IdeaProjects\kursbul-api`).
 
 **Current status: see [docs/STATUS.md](docs/STATUS.md).** Keep it updated in the same change as the work.
 

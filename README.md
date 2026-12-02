@@ -1,6 +1,6 @@
 # kursbul-vue-ui
 
-Web client of **Kursbul**, a Turkish marketplace that connects families and students with course providers (sports, art, music, crafts & hobbies, education). The web app is mainly for providers; users can use it too. The UI is Turkish.
+Web client of **Kursbul**, a Turkish platform where families and students find and apply to courses (sports, art, music, crafts & hobbies, education), and course providers publish their courses and manage applications. The web app is mainly for providers; users can use it too. The UI is Turkish.
 
 The API lives in [kursbul-api](https://github.com/bilgesucakir/kursbul-api). Start with [docs/STATUS.md](docs/STATUS.md) to see where the project stands, and [CLAUDE.md](CLAUDE.md) for the working rules.
 
