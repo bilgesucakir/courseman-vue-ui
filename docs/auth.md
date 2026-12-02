@@ -62,9 +62,9 @@ The type declarations for the `google` and `AppleID` globals are in `src/externa
 
 ## Apple sign-in
 
-1. Apple Developer: an App ID with Sign in with Apple, a **Services ID** (`com.courseman.web`) with the web domain and return URL configured, and a key (.p8) for the API (the API needs it for token exchange and revocation, not the web client).
-2. **Apple refuses `localhost`.** The domain must be a real, verified HTTPS domain, so the web flow only works on **`test.courseman.app`** (and later the production domain). On localhost the button is shown disabled with the tooltip "Apple ile giriş yalnızca test.courseman.app üzerinde çalışır".
-3. `.env`: `VITE_APPLE_CLIENT_ID=com.courseman.web`, `VITE_APPLE_REDIRECT_URI=<the return URL registered at Apple>`. The API must have the Services ID in `APPLE_CLIENT_IDS`.
+1. Apple Developer: an App ID with Sign in with Apple, a **Services ID** (`com.kursbul.web`) with the web domain and return URL configured, and a key (.p8) for the API (the API needs it for token exchange and revocation, not the web client).
+2. **Apple refuses `localhost`.** The domain must be a real, verified HTTPS domain, so the web flow only works on **`kursbul.app`** (and later the production domain). On localhost the button is shown disabled with the tooltip "Apple ile giriş yalnızca kursbul.app üzerinde çalışır".
+3. `.env`: `VITE_APPLE_CLIENT_ID=com.kursbul.web`, `VITE_APPLE_REDIRECT_URI=https://kursbul.app/auth/apple/callback`. The API must have the Services ID in `APPLE_CLIENT_IDS`.
 4. Flow: a random `rawNonce` is created and kept in memory; Apple gets only its SHA-256 (lowercase hex) as `nonce`; the popup (`usePopup: true`) returns `authorization.id_token` and `authorization.code` (and `user.name` on the first sign-in only). The client sends `identityToken`, `rawNonce`, `authorizationCode`, `firstName`, `lastName` to `POST /api/v1/auth/apple`. The script is loaded and the nonce prepared before the click so the popup is not blocked; a new nonce is made after every attempt.
 
 ## Content-Security-Policy (production suggestion)
@@ -77,7 +77,7 @@ script-src 'self' https://accounts.google.com https://appleid.cdn-apple.com;
 style-src 'self' https://accounts.google.com;
 img-src 'self' data: https://*.googleusercontent.com;
 font-src 'self';
-connect-src 'self' https://api.courseman.app https://accounts.google.com https://appleid.apple.com;
+connect-src 'self' https://api.kursbul.app https://accounts.google.com https://appleid.apple.com;
 frame-src https://accounts.google.com https://appleid.apple.com;
 frame-ancestors 'none';
 base-uri 'none';
@@ -85,4 +85,4 @@ form-action 'self' https://appleid.apple.com;
 object-src 'none';
 ```
 
-Notes: replace `https://api.courseman.app` with the real API origin (drop it if the API is served from the same origin). Google's script may need `style-src 'unsafe-inline'` for the button; check in report-only mode before allowing it. Also send `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and HSTS. The built app has no inline scripts.
+Notes: replace `https://api.kursbul.app` with the real API origin (drop it if the API is served from the same origin). Google's script may need `style-src 'unsafe-inline'` for the button; check in report-only mode before allowing it. Also send `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and HSTS. The built app has no inline scripts.

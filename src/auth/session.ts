@@ -9,7 +9,7 @@ import { authApi } from '@/api/auth'
 import { ApiError, setAuthHandlers } from '@/api/client'
 import type { AuthResponse } from '@/api/types'
 
-const REFRESH_KEY = 'courseman.rt'
+const REFRESH_KEY = 'kursbul.rt'
 /** Refresh a little before the token really expires. */
 const EXPIRY_MARGIN_MS = 30_000
 

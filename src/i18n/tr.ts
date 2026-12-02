@@ -1,6 +1,6 @@
 /** Turkish UI strings. An English file (en.ts) can be added later with the same shape. */
 export const tr = {
-  appName: 'Courseman',
+  appName: 'Kursbul',
   common: {
     email: 'E-posta',
     password: 'Şifre',
@@ -23,7 +23,7 @@ export const tr = {
     register: 'Kayıt ol',
     google: 'Google ile giriş yap',
     apple: 'Apple ile giriş yap',
-    appleOnlyTest: 'Apple ile giriş yalnızca test.courseman.app üzerinde çalışır',
+    appleOnlyTest: 'Apple ile giriş yalnızca kursbul.app üzerinde çalışır',
     googleNotConfigured: 'Google ile giriş bu ortamda ayarlanmamış.',
     appleNotConfigured: 'Apple ile giriş bu ortamda ayarlanmamış.',
     sessionEnded: 'Oturumun sonlandırıldı. Lütfen tekrar giriş yap.',

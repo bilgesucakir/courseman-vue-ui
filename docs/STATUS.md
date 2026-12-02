@@ -1,6 +1,6 @@
 # Project Status: web client
 
-Courseman web client (Vue). **Read this first if you're new.** It says what's done, what's next and how to contribute. Updated in the same change as the work it describes.
+Kursbul web client (Vue). **Read this first if you're new.** It says what's done, what's next and how to contribute. Updated in the same change as the work it describes.
 
 _Last updated: 2026-12-02_
 
@@ -13,7 +13,7 @@ _Last updated: 2026-12-02_
 | Session store (access token in memory, refresh token in sessionStorage) | Done | `src/auth/session.ts`; decision in [auth.md](auth.md) |
 | Screens: login, register, verify email, forgot password, social sign-up, home | Done, not yet tried against a running API by a person | |
 | Google sign-in | Built, needs `VITE_GOOGLE_CLIENT_ID` to try | Button hidden when empty |
-| Apple sign-in | Built, only works on `test.courseman.app` | Disabled on localhost |
+| Apple sign-in | Built, only works on `kursbul.app` | Disabled on localhost |
 | Feature screens | Planned as UI steps 1–11 (section 3) | After the API has them |
 
 ## 2. Done so far
@@ -21,6 +21,7 @@ _Last updated: 2026-12-02_
 | Date | What |
 |---|---|
 | 2026-12-02 | Skeleton and all auth screens (Turkish UI), router guards, docs |
+| 2026-12-02 | Product renamed from Courseman to Kursbul (names, domains kursbul.app / api.kursbul.app, Apple Services ID com.kursbul.web, repo names) (this change) |
 
 ## 3. UI steps (web)
 
@@ -38,7 +39,7 @@ The API is finished first (API steps 1–9 in the API repo's `docs/STATUS.md`). 
 | UI 8 | **Course space:** announcements, events, notifications | 7 | ⏳ Open |
 | UI 9 | **Chat, reviews, reports** | 8 | ⏳ Open |
 | UI 10 | **Provider stats dashboard and admin pages** | 9 | ⏳ Open |
-| UI 11 | **Deploy to `test.courseman.app`:** hosting, Content-Security-Policy, Google and Apple sign-in tested there | API deploy | ⏳ Open |
+| UI 11 | **Deploy to `kursbul.app`:** hosting, Content-Security-Policy, Google and Apple sign-in tested there | API deploy | ⏳ Open |
 
 Mobile apps (Swift iOS, Kotlin + Jetpack Compose Android) start after the web app; they are `[Later]` cards on the board.
 

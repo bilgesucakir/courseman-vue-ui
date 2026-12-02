@@ -1,8 +1,8 @@
-# courseman-vue-ui
+# kursbul-vue-ui
 
-Web client of **Courseman**, a Turkish marketplace that connects families and students with course providers (sports, art, music, crafts & hobbies, education). The web app is mainly for providers; users can use it too. The UI is Turkish.
+Web client of **Kursbul**, a Turkish marketplace that connects families and students with course providers (sports, art, music, crafts & hobbies, education). The web app is mainly for providers; users can use it too. The UI is Turkish.
 
-The API lives in [course-man-api](https://github.com/bilgesucakir/course-man-api). Start with [docs/STATUS.md](docs/STATUS.md) to see where the project stands, and [CLAUDE.md](CLAUDE.md) for the working rules.
+The API lives in [kursbul-api](https://github.com/bilgesucakir/kursbul-api). Start with [docs/STATUS.md](docs/STATUS.md) to see where the project stands, and [CLAUDE.md](CLAUDE.md) for the working rules.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ The API is started from its own repo with the `local` profile (it listens on `lo
 |---|---|
 | `VITE_API_BASE_URL` | API origin. Empty = same origin (dev proxy) |
 | `VITE_GOOGLE_CLIENT_ID` | Google OAuth web client id. Empty = Google button hidden |
-| `VITE_APPLE_CLIENT_ID` | Apple Services ID, e.g. `com.courseman.web` |
+| `VITE_APPLE_CLIENT_ID` | Apple Services ID, e.g. `com.kursbul.web` |
 | `VITE_APPLE_REDIRECT_URI` | Redirect URI registered at Apple |
 
 ## Scripts
