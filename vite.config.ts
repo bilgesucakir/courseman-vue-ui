@@ -7,6 +7,10 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  build: {
+    // The polyfill is an inline script; the CSP allows no inline scripts.
+    modulePreload: { polyfill: false },
+  },
   server: {
     port: 5173,
     strictPort: true,

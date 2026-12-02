@@ -2,7 +2,7 @@
 
 Kursbul web client (Vue). **Read this first if you're new.** It says what's done, what's next and how to contribute. Updated in the same change as the work it describes.
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-03_
 
 ## 1. Where we are
 
@@ -21,7 +21,8 @@ _Last updated: 2026-12-02_
 | Date | What |
 |---|---|
 | 2026-12-02 | Skeleton and all auth screens (Turkish UI), router guards, docs |
-| 2026-12-02 | Product renamed from Courseman to Kursbul (names, domains kursbul.app / api.kursbul.app, Apple Services ID com.kursbul.web, repo names) (this change) |
+| 2026-12-02 | Product renamed from Courseman to Kursbul (names, domains kursbul.app / api.kursbul.app, Apple Services ID com.kursbul.web, repo names) |
+| 2026-12-03 | Cloudflare Workers deploy prepared: wrangler config, CSP and cache headers, API base URL joining, deploy guide |
 
 ## 3. UI steps (web)
 
@@ -39,7 +40,7 @@ The API is finished first (API steps 1–9 in the API repo's `docs/STATUS.md`). 
 | UI 8 | **Course space:** announcements, events, notifications | 7 | ⏳ Open |
 | UI 9 | **Chat, reviews, reports** | 8 | ⏳ Open |
 | UI 10 | **Provider stats dashboard and admin pages** | 9 | ⏳ Open |
-| UI 11 | **Deploy to `kursbul.app`:** hosting, Content-Security-Policy, Google and Apple sign-in tested there | API deploy | ⏳ Open |
+| UI 11 | **Deploy to `kursbul.app`:** hosting, Content-Security-Policy, Google and Apple sign-in tested there | API deploy | 🔄 Partly: deploy prepared (`wrangler.jsonc`, `public/_headers`, [deploy-cloudflare.md](deploy-cloudflare.md)); owner still connects Cloudflare and tests sign-in there |
 
 Mobile apps (Swift iOS, Kotlin + Jetpack Compose Android) start after the web app; they are `[Later]` cards on the board.
 

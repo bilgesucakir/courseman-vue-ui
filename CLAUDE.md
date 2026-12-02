@@ -13,7 +13,7 @@ API docs to read before touching anything that calls the API (in the API repo):
 - `docs/07-privacy-kvkk.md` (privacy)
 - `docs/checklists/api-attack-protections.md` (has the Vue section)
 
-Our own docs: [docs/auth.md](docs/auth.md), [docs/STATUS.md](docs/STATUS.md).
+Our own docs: [docs/auth.md](docs/auth.md), [docs/STATUS.md](docs/STATUS.md), [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md) (hosting; the CSP lives in `public/_headers`).
 
 ## Stack
 

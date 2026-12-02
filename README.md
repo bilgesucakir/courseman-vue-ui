@@ -37,4 +37,8 @@ The API is started from its own repo with the `local` profile (it listens on `lo
 | `npm run preview` | Serves the production build locally |
 | `npm run typecheck` | Type check only |
 
+## Deploy
+
+Hosted on Cloudflare Workers (static assets) at `https://kursbul.app`; a merge to `main` deploys. Setup, build variables and troubleshooting: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
+
 More: [docs/auth.md](docs/auth.md) (login flows, token storage, Google / Apple setup, CSP).
