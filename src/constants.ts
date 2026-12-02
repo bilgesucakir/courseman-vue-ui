@@ -1,0 +1,14 @@
+/**
+ * Versions of the legal texts the person accepts at sign-up. The API stores them as given
+ * (max 20 characters). Change them here only, when the texts change.
+ */
+export const TERMS_VERSION = '2026-12-01'
+export const PRIVACY_VERSION = '2026-12-01'
+
+export const PASSWORD_MIN = 10
+export const PASSWORD_MAX = 128
+
+export const RESEND_COOLDOWN_SECONDS = 60
+
+/** Apple Sign in only works on a registered domain, never on localhost. */
+export const APPLE_ALLOWED_HOST = 'test.courseman.app'

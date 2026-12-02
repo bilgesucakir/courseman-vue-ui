@@ -1,0 +1,88 @@
+# Authentication in the web client
+
+The API side is described in the API repo: `docs/13-auth.md`. This page covers what the web client does with it.
+
+## Screens and flows
+
+| Route | Screen | Calls |
+|---|---|---|
+| `/login` | Login | `POST /api/v1/auth/login`; Google and Apple buttons |
+| `/register` | Register | `POST /api/v1/auth/register` (always 202), then an automatic login with the same credentials, then `/verify-email` |
+| `/verify-email` | Email verification (6-digit code) | `POST /api/v1/accounts/{accountId}/email-verification/confirm` and `/resend` (60 s countdown) |
+| `/forgot-password` | Forgot password | `POST /api/v1/auth/password-reset/request` (same message always), then `/confirm` (email + code + new password) |
+| `/social-signup` | Finish a Google / Apple sign-up | `POST /api/v1/auth/social/complete` |
+| `/` | Home (protected) | `GET /api/v1/accounts/{accountId}`; logout (`POST /auth/logout`); "Tüm cihazlardan çıkış" (`POST /accounts/{accountId}/sessions/revoke-all`) |
+
+No `/me` endpoints: the `accountId` comes from the login response and is kept in the session store.
+
+**Router guards** (UX only; the API enforces access): not logged in goes to `/login`; logged in but email not verified goes to `/verify-email`; logged in on a login / register page goes to `/`. `/social-signup` without a pending social sign-in goes to `/login`.
+
+**Register:** the API answers 202 for new and existing emails alike. If the automatic login then fails (e.g. the email already existed with another password) the screen says so and points to the login page.
+
+**Terms / privacy versions** sent at sign-up are constants in `src/constants.ts` (`"2026-12-01"` for now).
+
+## Token storage decision
+
+| Token | Where | Why |
+|---|---|---|
+| Access token (15 min) | JavaScript memory only (`src/auth/session.ts`) | Never written to disk; gone on reload |
+| Refresh token (30 days, rotated on use) | `sessionStorage` | Survives a reload, cleared when the tab closes |
+
+This is a **deliberate trade-off** because the API returns both tokens in the JSON body. Consequences:
+
+- Any XSS on our origin can read the refresh token. That is why there is no `v-html`, no third-party scripts beyond the two sign-in scripts, and a strict CSP is **required in production** (below).
+- `sessionStorage` is per tab: a new tab starts logged out. That is accepted.
+- On a page reload the app uses the stored refresh token to get a new access token before the first route is shown.
+- The API rotates refresh tokens and revokes the whole family if an old one is reused (theft detection).
+
+**Planned improvement:** the API sets the refresh token as an `httpOnly; Secure; SameSite` cookie (path limited to the refresh and logout endpoints), so JavaScript never sees it. This needs an API change (cookie handling, CSRF consideration for the refresh endpoint, CORS with credentials or same-site hosting). Until then the above applies.
+
+## API client behaviour (`src/api/client.ts`)
+
+- JSON in and out; errors become `ApiError { status, code, message, retryAfter }` from the API's `{code, message}` body. A network failure is `ApiError` with status 0.
+- Attaches `Authorization: Bearer ...` when the call is authenticated. The session refreshes the access token a little before it expires.
+- On a **401** it asks the session for one refresh (`POST /api/v1/auth/refresh`) and retries the request **once**. Concurrent 401s share one refresh (single in-flight promise). If the refresh fails with a definite error the session is cleared and the app returns to `/login`.
+- Public calls (login, register, refresh, social, reset) do not send a token and never trigger a refresh.
+- Logout: `POST /auth/logout` with the refresh token (best effort), then local state is cleared either way. After "revoke all" the server already ended the session, so only local state is cleared.
+
+## Error codes handled
+
+Shown as Turkish text from `src/i18n/tr.ts` by `code`; server messages are never displayed.
+
+`INVALID_CREDENTIALS`, `ACCOUNT_DISABLED`, `TOO_MANY_REQUESTS` and any 429, `CODE_COOLDOWN`, `SERVER_BUSY` (503), `VALIDATION_FAILED`, `WEAK_PASSWORD`, `UNDERAGE`, `INVALID_OR_EXPIRED_CODE`, `EMAIL_NOT_VERIFIED`, `INVALID_SOCIAL_TOKEN`, `INVALID_SIGNUP_TOKEN`, `SOCIAL_EMAIL_MISSING`, `ACCOUNT_EXISTS_UNVERIFIED`, `ACCOUNT_EXISTS`, `IDENTITY_IN_USE`, `PROVIDER_NOT_CONFIGURED`, `UNAUTHENTICATED`, `FORBIDDEN`. Anything else: a generic message.
+
+## Google sign-in
+
+1. Owner creates a Google Cloud OAuth **web** client. Authorised JavaScript origins: `http://localhost:5173` (dev) and the real site origins. The client id is public; put it in `.env.local` as `VITE_GOOGLE_CLIENT_ID` and in the API's `GOOGLE_CLIENT_IDS`.
+2. The page loads `https://accounts.google.com/gsi/client` **only on pages with the button** (login). It calls `google.accounts.id.initialize` and `renderButton` (the official button).
+3. The callback's `credential` (the ID token) goes to `POST /api/v1/auth/google`. Answer `SESSION` starts the session; `SIGNUP_REQUIRED` stores the signup token **in memory only** (10 minutes) and goes to `/social-signup` with prefilled names.
+4. With an empty `VITE_GOOGLE_CLIENT_ID` the button is replaced by a short note.
+
+The type declarations for the `google` and `AppleID` globals are in `src/external.d.ts` (no npm types package).
+
+## Apple sign-in
+
+1. Apple Developer: an App ID with Sign in with Apple, a **Services ID** (`com.courseman.web`) with the web domain and return URL configured, and a key (.p8) for the API (the API needs it for token exchange and revocation, not the web client).
+2. **Apple refuses `localhost`.** The domain must be a real, verified HTTPS domain, so the web flow only works on **`test.courseman.app`** (and later the production domain). On localhost the button is shown disabled with the tooltip "Apple ile giriş yalnızca test.courseman.app üzerinde çalışır".
+3. `.env`: `VITE_APPLE_CLIENT_ID=com.courseman.web`, `VITE_APPLE_REDIRECT_URI=<the return URL registered at Apple>`. The API must have the Services ID in `APPLE_CLIENT_IDS`.
+4. Flow: a random `rawNonce` is created and kept in memory; Apple gets only its SHA-256 (lowercase hex) as `nonce`; the popup (`usePopup: true`) returns `authorization.id_token` and `authorization.code` (and `user.name` on the first sign-in only). The client sends `identityToken`, `rawNonce`, `authorizationCode`, `firstName`, `lastName` to `POST /api/v1/auth/apple`. The script is loaded and the nonce prepared before the click so the popup is not blocked; a new nonce is made after every attempt.
+
+## Content-Security-Policy (production suggestion)
+
+Set as an HTTP header by the host (not as a meta tag where possible). Start in report-only mode, then enforce:
+
+```
+default-src 'self';
+script-src 'self' https://accounts.google.com https://appleid.cdn-apple.com;
+style-src 'self' https://accounts.google.com;
+img-src 'self' data: https://*.googleusercontent.com;
+font-src 'self';
+connect-src 'self' https://api.courseman.app https://accounts.google.com https://appleid.apple.com;
+frame-src https://accounts.google.com https://appleid.apple.com;
+frame-ancestors 'none';
+base-uri 'none';
+form-action 'self' https://appleid.apple.com;
+object-src 'none';
+```
+
+Notes: replace `https://api.courseman.app` with the real API origin (drop it if the API is served from the same origin). Google's script may need `style-src 'unsafe-inline'` for the button; check in report-only mode before allowing it. Also send `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and HSTS. The built app has no inline scripts.

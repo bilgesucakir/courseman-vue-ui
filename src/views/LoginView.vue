@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import FormAlert from '@/components/FormAlert.vue'
+import SocialButtons from '@/components/SocialButtons.vue'
+import { session } from '@/auth/session'
+import { errorMessage, t } from '@/i18n'
+
+const router = useRouter()
+const email = ref('')
+const password = ref('')
+const error = ref<string | null>(null)
+const busy = ref(false)
+
+async function submit(): Promise<void> {
+  error.value = null
+  busy.value = true
+  try {
+    await session.login(email.value.trim(), password.value)
+    await router.replace(session.isVerified.value ? '/' : '/verify-email')
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <section class="card">
+    <h1>{{ t.login.title }}</h1>
+    <FormAlert kind="error" :message="error" />
+    <form @submit.prevent="submit">
+      <label class="field">
+        <span>{{ t.common.email }}</span>
+        <input v-model="email" type="email" autocomplete="username" required />
+      </label>
+      <label class="field">
+        <span>{{ t.common.password }}</span>
+        <input v-model="password" type="password" autocomplete="current-password" required />
+      </label>
+      <button class="btn" type="submit" :disabled="busy">{{ t.login.submit }}</button>
+    </form>
+    <SocialButtons />
+    <div class="links">
+      <RouterLink to="/forgot-password">{{ t.login.forgot }}</RouterLink>
+      <span>{{ t.login.noAccount }} <RouterLink to="/register">{{ t.login.register }}</RouterLink></span>
+    </div>
+  </section>
+</template>
