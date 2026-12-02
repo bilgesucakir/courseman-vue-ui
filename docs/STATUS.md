@@ -14,7 +14,7 @@ _Last updated: 2026-12-02_
 | Screens: login, register, verify email, forgot password, social sign-up, home | Done, not yet tried against a running API by a person | |
 | Google sign-in | Built, needs `VITE_GOOGLE_CLIENT_ID` to try | Button hidden when empty |
 | Apple sign-in | Built, only works on `test.courseman.app` | Disabled on localhost |
-| Provider features (courses, applications, ...) | Not started | After the API has them |
+| Feature screens | Planned as UI steps 1–11 (section 3) | After the API has them |
 
 ## 2. Done so far
 
@@ -22,22 +22,37 @@ _Last updated: 2026-12-02_
 |---|---|
 | 2026-12-02 | Skeleton and all auth screens (Turkish UI), router guards, docs |
 
-## 3. Next steps
+## 3. UI steps (web)
 
-1. Owner tries the login flow locally (steps in the README) and reports problems.
-2. Deploy to `test.courseman.app` with a CSP (see [auth.md](auth.md)), then test Google and Apple there.
-3. Decide the real terms / privacy texts and versions (`src/constants.ts` has placeholders).
-4. Change password and linked login methods (API already has the endpoints).
-5. Add the English strings file.
-6. Tests (unit tests for the API client and session; needs an owner-approved test runner, no packages added yet).
-7. Provider screens, once the API exposes them.
+The API is finished first (API steps 1–9 in the API repo's `docs/STATUS.md`). Each UI step starts when the API step it needs is done. Every step is a card on the board (prefix `[FE]`).
 
-## 4. Open decisions
+| # | Step | Needs API step | Status |
+|---|---|---|---|
+| UI 1 | **App shell and building blocks:** layout and navigation, form components, error and loading states, toasts, responsive design, accessibility, English strings file, test runner choice | – | ⏳ Open |
+| UI 2 | **Account:** profile, change password, linked logins (Google / Apple link and unlink), log out everywhere, delete account; real terms / privacy texts and versions | Auth (done) | ⏳ Open |
+| UI 3 | **Providers:** create and edit the provider page, managers (owner / staff, invites), locations with accessibility and a map, service areas | 1, 2 | ⏳ Open |
+| UI 4 | **Courses (provider side):** create and edit courses with the type rules (Eğitim grades, sports-only fields), schedule, fees, equipment, publish | 1, 3 | ⏳ Open |
+| UI 5 | **Users and applicants:** profile, the people a user acts for (children), branch interests | 4 | ⏳ Open |
+| UI 6 | **Search and course page:** filters (type, branch, lesson format, age / grade, distance), list and map, course page | 5 | ⏳ Open |
+| UI 7 | **Applications:** apply flow (user), application inbox and status changes (provider) | 6 | ⏳ Open |
+| UI 8 | **Course space:** announcements, events, notifications | 7 | ⏳ Open |
+| UI 9 | **Chat, reviews, reports** | 8 | ⏳ Open |
+| UI 10 | **Provider stats dashboard and admin pages** | 9 | ⏳ Open |
+| UI 11 | **Deploy to `test.courseman.app`:** hosting, Content-Security-Policy, Google and Apple sign-in tested there | API deploy | ⏳ Open |
+
+Mobile apps (Swift iOS, Kotlin + Jetpack Compose Android) start after the web app; they are `[Later]` cards on the board.
+
+## 4. Next steps
+
+1. Finish the API (API repo, steps 1–9). UI work starts with UI 1 when the owner says so.
+2. Owner tries Google sign-in locally (steps in the README) and reports problems.
+
+## 5. Open decisions
 
 - Refresh token in an httpOnly secure cookie instead of sessionStorage: needs an API change (see [auth.md](auth.md)).
-- Test runner and linting: not chosen; each new package needs an advisory check and approval first.
-
-## 5. How to contribute
+- Test runner and linting: not chosen; each new package needs an advisory check and approval first (part of UI 1).
+- Real terms / privacy texts and versions (`src/constants.ts` has placeholders; part of UI 2).
+## 6. How to contribute
 
 1. Read [../CLAUDE.md](../CLAUDE.md) (rules) and [auth.md](auth.md).
 2. `npm ci`, copy `.env.example` to `.env.local`, run the API with the `local` profile, `npm run dev`.
