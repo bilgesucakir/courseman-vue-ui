@@ -14,6 +14,7 @@ _Last updated: 2026-12-03_
 | Screens: login, register, verify email, forgot password, social sign-up, home | Done, not yet tried against a running API by a person | |
 | Google sign-in | Built, needs `VITE_GOOGLE_CLIENT_ID` to try | Button hidden when empty |
 | Apple sign-in | Built, only works on `kursbul.app` | Disabled on localhost |
+| Live site | **Deployed 2026-12-03** at https://kursbul.app (Cloudflare Worker `kursbul-vue-ui`) | Sign-in not tested there yet (owner, 2026-12-04) |
 | Feature screens | Planned as UI steps 1–11 (section 3) | After the API has them |
 
 ## 2. Done so far
@@ -22,7 +23,9 @@ _Last updated: 2026-12-03_
 |---|---|
 | 2026-12-02 | Skeleton and all auth screens (Turkish UI), router guards, docs |
 | 2026-12-02 | Product renamed from Courseman to Kursbul (names, domains kursbul.app / api.kursbul.app, Apple Services ID com.kursbul.web, repo names) |
-| 2026-12-03 | Cloudflare Workers deploy prepared: wrangler config, CSP and cache headers, API base URL joining, deploy guide |
+| 2026-12-03 | Cloudflare Workers deploy prepared: wrangler config, CSP and cache headers, API base URL joining, deploy guide (PR #16, `cbb5f56`) |
+| 2026-12-03 | Worker renamed to `kursbul-vue-ui` to match the Cloudflare project (`c6e2608`); guide updated |
+| 2026-12-03 | **Live:** Cloudflare Worker `kursbul-vue-ui` built from `main` (Workers Builds, own API token), custom domain `kursbul.app`; build variables `VITE_API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID`, `VITE_APPLE_CLIENT_ID`, `VITE_APPLE_REDIRECT_URI`, `NODE_VERSION=22` set in Cloudflare |
 
 ## 3. UI steps (web)
 
@@ -40,14 +43,15 @@ The API is finished first (API steps 1–9 in the API repo's `docs/STATUS.md`). 
 | UI 8 | **Course space:** announcements, events, notifications | 7 | ⏳ Open |
 | UI 9 | **Chat, reviews, reports** | 8 | ⏳ Open |
 | UI 10 | **Provider stats dashboard and admin pages** | 9 | ⏳ Open |
-| UI 11 | **Deploy to `kursbul.app`:** hosting, Content-Security-Policy, Google and Apple sign-in tested there | API deploy | 🔄 Partly: deploy prepared (`wrangler.jsonc`, `public/_headers`, [deploy-cloudflare.md](deploy-cloudflare.md)); owner still connects Cloudflare and tests sign-in there |
+| UI 11 | **Deploy to `kursbul.app`:** hosting, Content-Security-Policy, Google and Apple sign-in tested there | API deploy | 🔄 Deployed (2026-12-03, `kursbul.app` live); left: owner tests email, Google and Apple sign-in there and checks the browser console for CSP errors |
 
 Mobile apps (Swift iOS, Kotlin + Jetpack Compose Android) start after the web app; they are `[Later]` cards on the board.
 
 ## 4. Next steps
 
-1. Finish the API (API repo, steps 1–9). UI work starts with UI 1 when the owner says so.
-2. Owner tries Google sign-in locally (steps in the README) and reports problems.
+1. **Owner, next session: test on https://kursbul.app** in this order: email sign-up / login (codes now come by email through Brevo), Google, Apple. Keep F12 → Console open; red CSP errors mean `public/_headers` needs a fix. Report results so UI 11 can be closed.
+2. Google Cloud: the web client must list `https://kursbul.app` as an authorized JavaScript origin (client rename to "Kursbul Web" and consent screen app name "Kursbul" optional).
+3. Finish the API (API repo, steps 4–9). UI work starts with UI 1 when the owner says so.
 
 ## 5. Open decisions
 

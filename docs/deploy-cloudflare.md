@@ -1,12 +1,12 @@
 # Deploying the web client to Cloudflare Workers (kursbul.app)
 
-The built app (`dist/`) is served as **static assets** by a Cloudflare Worker named `kursbul-web` at `https://kursbul.app`. The API is separate at `https://api.kursbul.app` (its CORS allows exactly `https://kursbul.app`). General background: the owner's guide `hosting/cloudflare-workers-and-domains.md` in everything-mds.
+The built app (`dist/`) is served as **static assets** by a Cloudflare Worker named `kursbul-vue-ui` at `https://kursbul.app`. The API is separate at `https://api.kursbul.app` (its CORS allows exactly `https://kursbul.app`). General background: the owner's guide `hosting/cloudflare-workers-and-domains.md` in everything-mds.
 
 Files in this repo that make it work:
 
 | File | Purpose |
 |---|---|
-| `wrangler.jsonc` | Worker name `kursbul-web`, assets from `./dist`, `not_found_handling: single-page-application` (so `/login` works on reload). No script, no `main`. |
+| `wrangler.jsonc` | Worker name `kursbul-vue-ui`, assets from `./dist`, `not_found_handling: single-page-application` (so `/login` works on reload). No script, no `main`. |
 | `public/_headers` | Copied into `dist/` by Vite. Content-Security-Policy, security headers, cache rules. |
 | `vite.config.ts` | `modulePreload.polyfill = false` so `index.html` has no inline script (the CSP allows none). |
 
@@ -15,7 +15,7 @@ Wrangler is **not** in `package.json`; Cloudflare's build runs `npx wrangler dep
 ## One-time setup (owner, in the browser)
 
 1. Cloudflare dashboard -> **Workers & Pages** -> **Create** -> **Import a repository** (Workers Builds). Connect GitHub and grant access to **only** `kursbul-vue-ui`.
-2. Project name: `kursbul-web` (must match `name` in `wrangler.jsonc`, or the deploy fails).
+2. Project name: `kursbul-vue-ui` (must match `name` in `wrangler.jsonc`, or the deploy fails).
 3. Production branch: `main`. Root directory: `/`.
 4. Build command: `npm ci && npm run build`. Deploy command: `npx wrangler deploy`.
 5. Before the first build: project -> **Settings -> Build -> Variables and secrets**. Add these as **plain build variables** (NOT runtime variables; Vite reads them at build time and bakes them into the bundle, so they are public):
@@ -29,7 +29,7 @@ Wrangler is **not** in `package.json`; Cloudflare's build runs `npx wrangler dep
    | `NODE_VERSION` | `22` (Vite 8 wants Node 22.18 or newer; `24` also works) |
 
    If a build already ran without them, add the variables and retry the build: changing a variable does not rebuild by itself.
-6. Save and deploy. Check the build log passes, then open the `https://kursbul-web.<account>.workers.dev` address. The login page should show. Reload on `/login`: it must not 404.
+6. Save and deploy. Check the build log passes, then open the `https://kursbul-vue-ui.<account>.workers.dev` address. The login page should show. Reload on `/login`: it must not 404.
 7. Project -> **Settings -> Domains & Routes** -> **Add** -> **Custom domain** -> `kursbul.app`. Because the domain is registered at Cloudflare, DNS records and the certificate are created for you.
 8. Add `www.kursbul.app` the same way, and make it redirect to `https://kursbul.app` (a Redirect Rule in the dashboard: hostname equals `www.kursbul.app` -> dynamic redirect to `concat("https://kursbul.app", http.request.uri.path)`, status 301). Turn on **Always use HTTPS** (SSL/TLS -> Edge Certificates).
 9. **Google Cloud console** -> APIs & Services -> Credentials -> the OAuth web client -> **Authorized JavaScript origins** -> add `https://kursbul.app`. (Changes can take a few minutes.) The same client id must be in the API's `GOOGLE_CLIENT_IDS`.
