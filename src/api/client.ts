@@ -8,7 +8,12 @@
  * It does not import the session: the session registers itself with setAuthHandlers().
  */
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '')
+
+/** base + path with exactly one slash between them. Empty base = same origin (dev proxy). */
+export function apiUrl(path: string): string {
+  return `${BASE_URL}/${path.replace(/^\/+/, '')}`
+}
 
 export class ApiError extends Error {
   readonly status: number
@@ -50,7 +55,7 @@ async function send(path: string, opts: RequestOptions, token: string | null): P
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
   try {
-    return await fetch(`${BASE_URL}${path}`, {
+    return await fetch(apiUrl(path), {
       method: opts.method ?? 'GET',
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,

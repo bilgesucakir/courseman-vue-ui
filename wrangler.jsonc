@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers static-assets deploy of the built app (npm run build -> dist/).
+  // "name" must match the project name in Cloudflare (Workers & Pages).
+  "name": "kursbul-web",
+  "compatibility_date": "2026-11-15",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths (e.g. /login on reload) get index.html; vue-router takes over.
+    "not_found_handling": "single-page-application"
+  }
+}

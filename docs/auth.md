@@ -67,22 +67,7 @@ The type declarations for the `google` and `AppleID` globals are in `src/externa
 3. `.env`: `VITE_APPLE_CLIENT_ID=com.kursbul.web`, `VITE_APPLE_REDIRECT_URI=https://kursbul.app/auth/apple/callback`. The API must have the Services ID in `APPLE_CLIENT_IDS`.
 4. Flow: a random `rawNonce` is created and kept in memory; Apple gets only its SHA-256 (lowercase hex) as `nonce`; the popup (`usePopup: true`) returns `authorization.id_token` and `authorization.code` (and `user.name` on the first sign-in only). The client sends `identityToken`, `rawNonce`, `authorizationCode`, `firstName`, `lastName` to `POST /api/v1/auth/apple`. The script is loaded and the nonce prepared before the click so the popup is not blocked; a new nonce is made after every attempt.
 
-## Content-Security-Policy (production suggestion)
+## Content-Security-Policy (production)
 
-Set as an HTTP header by the host (not as a meta tag where possible). Start in report-only mode, then enforce:
+The real policy lives in [`public/_headers`](../public/_headers) (served by Cloudflare for every page) and is described in [deploy-cloudflare.md](deploy-cloudflare.md). In short: only our own scripts, the Google and Apple sign-in scripts, API calls to `https://api.kursbul.app`, no inline scripts, no framing (`frame-ancestors 'none'`). If Google or Apple sign-in breaks after a change, check the browser console for CSP errors first.
 
-```
-default-src 'self';
-script-src 'self' https://accounts.google.com https://appleid.cdn-apple.com;
-style-src 'self' https://accounts.google.com;
-img-src 'self' data: https://*.googleusercontent.com;
-font-src 'self';
-connect-src 'self' https://api.kursbul.app https://accounts.google.com https://appleid.apple.com;
-frame-src https://accounts.google.com https://appleid.apple.com;
-frame-ancestors 'none';
-base-uri 'none';
-form-action 'self' https://appleid.apple.com;
-object-src 'none';
-```
-
-Notes: replace `https://api.kursbul.app` with the real API origin (drop it if the API is served from the same origin). Google's script may need `style-src 'unsafe-inline'` for the button; check in report-only mode before allowing it. Also send `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and HSTS. The built app has no inline scripts.
