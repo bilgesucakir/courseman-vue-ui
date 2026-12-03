@@ -14,7 +14,7 @@ _Last updated: 2026-12-03_
 | Screens: login, register, verify email, forgot password, social sign-up, home | Done, not yet tried against a running API by a person | |
 | Google sign-in | Built, needs `VITE_GOOGLE_CLIENT_ID` to try | Button hidden when empty |
 | Apple sign-in | Built, only works on `kursbul.app` | Disabled on localhost |
-| Live site | **Deployed 2026-12-03** at https://kursbul.app (Cloudflare Worker `kursbul-vue-ui`) | Sign-in not tested there yet (owner, 2026-12-04) |
+| Live site | **Deployed 2026-12-03** at https://kursbul.app (Cloudflare Worker `kursbul-vue-ui`) | Google and Apple sign-up + login tested by the owner on 2026-12-03 and checked in the database; email sign-up with code still to test |
 | Feature screens | Planned as UI steps 1–11 (section 3) | After the API has them |
 
 ## 2. Done so far
@@ -24,6 +24,8 @@ _Last updated: 2026-12-03_
 | 2026-12-02 | Skeleton and all auth screens (Turkish UI), router guards, docs |
 | 2026-12-02 | Product renamed from Courseman to Kursbul (names, domains kursbul.app / api.kursbul.app, Apple Services ID com.kursbul.web, repo names) |
 | 2026-12-03 | Cloudflare Workers deploy prepared: wrangler config, CSP and cache headers, API base URL joining, deploy guide (PR #16, `cbb5f56`) |
+| 2026-12-03 | Form checks matching the API (`src/validation.ts`): names (not empty or spaces only, start with a letter, only letters / spaces / `'` `-` `.`), email shape, password rule, birth date complete and 18+; messages under each field, the form is not sent until all pass |
+| 2026-12-03 | Birth date picked as Gün / Ay / Yıl dropdowns (`BirthDateSelect`) instead of the browser date box, which showed mm/dd/yyyy in an English browser; years start 18 years back; impossible dates (31 Şubat) flagged |
 | 2026-12-03 | Worker renamed to `kursbul-vue-ui` to match the Cloudflare project (`c6e2608`); guide updated |
 | 2026-12-03 | **Live:** Cloudflare Worker `kursbul-vue-ui` built from `main` (Workers Builds, own API token), custom domain `kursbul.app`; build variables `VITE_API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID`, `VITE_APPLE_CLIENT_ID`, `VITE_APPLE_REDIRECT_URI`, `NODE_VERSION=22` set in Cloudflare |
 
@@ -57,7 +59,7 @@ Mobile apps (Swift iOS, Kotlin + Jetpack Compose Android) start after the web ap
 
 - Refresh token in an httpOnly secure cookie instead of sessionStorage: needs an API change (see [auth.md](auth.md)).
 - Test runner and linting: not chosen; each new package needs an advisory check and approval first (part of UI 1).
-- Real terms / privacy texts and versions (`src/constants.ts` has placeholders; part of UI 2).
+- **Later (owner decision 2026-12-03):** real terms of use and privacy notice (KVKK Aydınlatma Metni) texts, linked from the consent checkboxes on both sign-up forms, with their versions. `src/constants.ts` has placeholder versions until then (part of UI 2; needs the KVKK legal check first).
 ## 6. How to contribute
 
 1. Read [../CLAUDE.md](../CLAUDE.md) (rules) and [auth.md](auth.md).

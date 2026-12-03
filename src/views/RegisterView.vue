@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
 import type { AccountType } from '@/api/types'
 import AccountTypeSelect from '@/components/AccountTypeSelect.vue'
+import BirthDateSelect from '@/components/BirthDateSelect.vue'
 import ConsentCheckboxes from '@/components/ConsentCheckboxes.vue'
 import FormAlert from '@/components/FormAlert.vue'
 import { session } from '@/auth/session'
 import { PASSWORD_MAX, PASSWORD_MIN, PRIVACY_VERSION, TERMS_VERSION } from '@/constants'
 import { errorMessage, t } from '@/i18n'
+import { checkBirthDate, checkEmail, checkName, checkNewPassword, normalizeName } from '@/validation'
 
 const router = useRouter()
 const email = ref('')
@@ -21,10 +23,26 @@ const terms = ref(false)
 const privacy = ref(false)
 const error = ref<string | null>(null)
 const busy = ref(false)
-const today = computed(() => new Date().toISOString().slice(0, 10))
+const errs = ref<Record<string, string | null>>({})
+
+/** Same rules as the API; messages appear under each field. */
+function validate(): boolean {
+  errs.value = {
+    firstName: checkName(firstName.value),
+    lastName: checkName(lastName.value),
+    email: checkEmail(email.value),
+    password: checkNewPassword(password.value),
+    birthDate: checkBirthDate(birthDate.value),
+  }
+  return Object.values(errs.value).every((e) => e === null)
+}
 
 async function submit(): Promise<void> {
   error.value = null
+  if (!validate()) {
+    error.value = t.validation.fixFields
+    return
+  }
   busy.value = true
   const mail = email.value.trim()
   try {
@@ -32,8 +50,8 @@ async function submit(): Promise<void> {
     await authApi.register({
       email: mail,
       password: password.value,
-      firstName: firstName.value.trim(),
-      lastName: lastName.value.trim(),
+      firstName: normalizeName(firstName.value),
+      lastName: normalizeName(lastName.value),
       birthDate: birthDate.value,
       accountType: accountType.value,
       acceptedTermsVersion: TERMS_VERSION,
@@ -59,18 +77,24 @@ async function submit(): Promise<void> {
   <section class="card">
     <h1>{{ t.register.title }}</h1>
     <FormAlert kind="error" :message="error" />
-    <form @submit.prevent="submit">
+    <form novalidate @submit.prevent="submit">
       <label class="field">
         <span>{{ t.common.firstName }}</span>
-        <input v-model="firstName" type="text" autocomplete="given-name" maxlength="100" required />
+        <input v-model="firstName" type="text" autocomplete="given-name" maxlength="100" required
+          :aria-invalid="!!errs.firstName || undefined" aria-errormessage="err-first" />
+        <p v-if="errs.firstName" id="err-first" class="hint field-error">{{ errs.firstName }}</p>
       </label>
       <label class="field">
         <span>{{ t.common.lastName }}</span>
-        <input v-model="lastName" type="text" autocomplete="family-name" maxlength="100" required />
+        <input v-model="lastName" type="text" autocomplete="family-name" maxlength="100" required
+          :aria-invalid="!!errs.lastName || undefined" aria-errormessage="err-last" />
+        <p v-if="errs.lastName" id="err-last" class="hint field-error">{{ errs.lastName }}</p>
       </label>
       <label class="field">
         <span>{{ t.common.email }}</span>
-        <input v-model="email" type="email" autocomplete="email" required />
+        <input v-model="email" type="email" autocomplete="email" maxlength="254" required
+          :aria-invalid="!!errs.email || undefined" aria-errormessage="err-email" />
+        <p v-if="errs.email" id="err-email" class="hint field-error">{{ errs.email }}</p>
       </label>
       <label class="field">
         <span>{{ t.common.password }}</span>
@@ -81,15 +105,15 @@ async function submit(): Promise<void> {
           :minlength="PASSWORD_MIN"
           :maxlength="PASSWORD_MAX"
           aria-describedby="pw-rule"
+          :aria-invalid="!!errs.password || undefined"
           required
         />
-        <p id="pw-rule" class="hint">{{ t.register.passwordRule }}</p>
+        <p id="pw-rule" class="hint" :class="{ 'field-error': errs.password }">{{ t.register.passwordRule }}</p>
       </label>
-      <label class="field">
-        <span>{{ t.common.birthDate }}</span>
-        <input v-model="birthDate" type="date" :max="today" autocomplete="bday" aria-describedby="age-rule" required />
-        <p id="age-rule" class="hint">{{ t.register.adultNote }}</p>
-      </label>
+      <BirthDateSelect v-model="birthDate" described-by="age-rule">
+        <p v-if="errs.birthDate && errs.birthDate !== t.register.adultNote" class="hint field-error">{{ errs.birthDate }}</p>
+        <p id="age-rule" class="hint" :class="{ 'field-error': errs.birthDate === t.register.adultNote }">{{ t.register.adultNote }}</p>
+      </BirthDateSelect>
       <AccountTypeSelect v-model="accountType" />
       <ConsentCheckboxes v-model:terms="terms" v-model:privacy="privacy" />
       <button class="btn" type="submit" :disabled="busy || !terms || !privacy">{{ t.register.submit }}</button>
